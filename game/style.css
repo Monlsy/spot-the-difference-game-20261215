@@ -1,0 +1,29 @@
+/* The Twin Lanterns — page frame. The whole game is drawn on the canvas;
+   this sheet only centres it on a deep indigo backdrop and scales it to fit. */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body {
+  background: radial-gradient(1200px 700px at 50% 30%, #2b2450 0%, #171233 55%, #0d0a24 100%);
+  font-family: Georgia, "Times New Roman", serif;
+  overflow: hidden;
+}
+#stage {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+#board {
+  width: min(1280px, 100%);
+  max-height: calc(100vh - 24px);
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 214, 150, 0.18);
+  cursor: crosshair;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#fallback { display: none; color: #f3e6c8; }
+</style>
