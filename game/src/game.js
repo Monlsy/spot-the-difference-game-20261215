@@ -246,6 +246,7 @@ canvas.addEventListener("pointerdown", (event) => {
 window.addEventListener("keydown", (event) => {
   const now = performance.now();
   const key = event.key.toLowerCase();
+  if (event.repeat && (key === "enter" || key === " ")) return;
   if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) event.preventDefault();
   if (state.screen === "title") {
     if (key === "enter" || key === " ") startChapter(Math.min(state.unlocked, 5));
@@ -492,8 +493,8 @@ function drawBottomBar(now) {
     }
   }
   drawButton(736, 626, 150, 52, `💡 Hint ×${state.hints}`, () => useHint(performance.now()));
-  drawButton(898, 626, 104, 52, "❚❚ Pause", () => { state.overlay = "pause"; });
-  drawButton(1014, 626, 112, 52, "↻ Restart", () => startChapter(state.chapter));
+  drawButton(898, 626, 104, 52, "❚❚ Pause", () => { if (!state.overlay) state.overlay = "pause"; });
+  drawButton(1014, 626, 112, 52, "↻ Restart", () => { if (!state.overlay) startChapter(state.chapter); });
   drawButton(1138, 626, 114, 52, isMuted() ? "🔇 Sound" : "🔊 Sound", () => setMuted(!isMuted()));
   if (now < state.toastUntil && state.toast) {
     ctx.font = font(19, "bold");
@@ -639,14 +640,16 @@ function drawChapters(t) {
     ctx.restore();
     text(`CHAPTER ${i + 1}`, x + 244, y + 52, 14, GOLD, "left", "bold");
     const words = ch.title.split(" ");
-    let line1 = "";
-    let line2 = "";
+    const titleLines = [""];
+    ctx.font = font(20, "bold");
     for (const word of words) {
-      if ((line1 + " " + word).trim().length <= 11) line1 = (line1 + " " + word).trim();
-      else line2 = (line2 + " " + word).trim();
+      const trial = (titleLines[titleLines.length - 1] + " " + word).trim();
+      if (ctx.measureText(trial).width <= 118) titleLines[titleLines.length - 1] = trial;
+      else titleLines.push(word);
     }
-    text(line1, x + 244, y + 82, line1.length > 9 ? 18 : 21, INK, "left", "bold");
-    if (line2) text(line2, x + 244, y + 110, line2.length > 9 ? 18 : 21, INK, "left", "bold");
+    titleLines.forEach((line, li) => {
+      text(line, x + 244, y + 78 + li * 27, 20, INK, "left", "bold");
+    });
     text(locked ? "🔒 locked" : `${ch.diffs.length} differences`, x + 244, y + 146, 16.5, "rgba(247,236,210,0.85)");
     text(locked ? "finish the one before" : `⏱ ${formatTime(ch.time)}`, x + 244, y + 170, 15, "rgba(247,236,210,0.7)");
     const earned = state.stars[i] || 0;
